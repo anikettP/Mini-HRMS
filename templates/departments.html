@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Portal - Dashboard Hub</title>
+    <!-- Bootstrap 5 CSS Framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Vector Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Application Styling Framework Link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- 1. SIDEBAR NAVIGATION BLOCK -->
+        <div class="bg-dark text-white border-end" id="sidebar-wrapper">
+            <div class="sidebar-heading text-center py-4 primary-text fs-4 fw-bold text-uppercase border-bottom border-secondary">
+                <i class="fas fa-network-wired me-2"></i>Core HRMS
+            </div>
+            <div class="list-group list-group-flush my-3">
+                <a href="{{ url_for('dashboard') }}" class="list-group-item list-group-item-action bg-transparent text-white active-nav-link">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard Hub
+                </a>
+                <a href="{{ url_for('departments') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-building me-2"></i>Departments
+                </a>
+                <a href="{{ url_for('employees') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-users me-2"></i>Employee Matrix
+                </a>
+                <a href="{{ url_for('attendance') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-calendar-check me-2"></i>Attendance Log
+                </a>
+                <a href="{{ url_for('leave') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-file-signature me-2"></i>Leave Applications
+                </a>
+                <a href="{{ url_for('payroll') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-wallet me-2"></i>Payroll Management
+                </a>
+                <a href="{{ url_for('reports') }}" class="list-group-item list-group-item-action bg-transparent text-white fw-bold">
+                    <i class="fas fa-chart-pie me-2"></i>Analytical Reports
+                </a>
+                <a href="{{ url_for('logout') }}" class="list-group-item list-group-item-action bg-transparent text-danger fw-bold mt-5 border-top border-secondary pt-3">
+                    <i class="fas fa-power-off me-2"></i>System Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. MAIN PAGE WRAPPER BLOCK -->
+        <div id="page-content-wrapper" class="w-100 bg-light">
+            
+            <!-- Global Top Navigation Header -->
+            <nav class="navbar navbar-expand-lg navbar-white bg-white py-3 px-4 shadow-sm border-bottom">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-align-left text-primary fs-4 me-3" id="menu-toggle" style="cursor: pointer;"></i>
+                    <h2 class="fs-4 fw-bold m-0 text-dark">System Overview</h2>
+                </div>
+                <div class="ms-auto d-flex align-items-center">
+                    <span class="text-secondary me-2"><i class="fas fa-user-circle fa-lg text-primary me-1"></i> User Session:</span>
+                    <strong class="text-dark">{{ session['name'] }}</strong>
+                    <span class="badge bg-primary ms-2 px-2.5 py-1.5 rounded-pill text-uppercase font-monospace small">{{ session['role'] }}</span>
+                </div>
+            </nav>
+
+            <!-- Inner Dashboard Grid Content Container -->
+            <div class="container-fluid px-4 py-4">
+                
+                <!-- Dynamic System Notice Alert Container Loop -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-4" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Welcoming Header Jumbotron -->
+                <div class="p-4 mb-4 bg-white rounded shadow-sm border-start border-primary border-4">
+                    <h1 class="display-6 fw-bold text-dark">Welcome back, {{ session['name'] }}!</h1>
+                    <p class="col-md-12 fs-6 text-muted mb-0">The administrative registry console is synced with your secure PostgreSQL architecture node. Use the modules in the navigation sidebar to update organizational resource data points seamlessly.</p>
+                </div>
+
+                <!-- METRICS METADATA SUMMARY CARDS GRID ROW -->
+                <div class="row g-4 mb-4">
+                    
+                    <!-- Card 1: Total Corporate Headcount -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm metric-card bg-white h-100 p-3">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-uppercase text-muted fw-semibold small mb-1">Total Headcount</h6>
+                                    <h2 class="display-6 fw-bold text-dark mb-0">{{ total_departments }}</h2>
+                                </div>
+                                <div class="metric-icon-bg bg-primary-subtle text-primary rounded-3 p-3">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0 text-muted small">
+                                Active corporate files
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Registered Departments -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm metric-card bg-white h-100 p-3">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-uppercase text-muted fw-semibold small mb-1">Departments</h6>
+                                    <h2 class="display-6 fw-bold text-dark mb-0">{{ total_departments }}</h2>
+                                </div>
+                                <div class="metric-icon-bg bg-success-subtle text-success rounded-3 p-3">
+                                    <i class="fas fa-building fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0 text-muted small">
+                                Structured corporate hubs
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Attendance Logs Today -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm metric-card bg-white h-100 p-3">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-uppercase text-muted fw-semibold small mb-1">Present Today</h6>
+                                    <h2 class="display-6 fw-bold text-dark mb-0">{{ total_present_today }}</h2>
+                                </div>
+                                <div class="metric-icon-bg bg-warning-subtle text-warning rounded-3 p-3">
+                                    <i class="fas fa-calendar-check fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0 text-muted small">
+                                On-duty operational logs
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Current Annual Payroll Runs -->
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card border-0 shadow-sm metric-card bg-white h-100 p-3">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-uppercase text-muted fw-semibold small mb-1">Payroll Cycles</h6>
+                                    <h2 class="display-6 fw-bold text-dark mb-0">{{ total_payroll_runs }}</h2>
+                                </div>
+                                <div class="metric-icon-bg bg-danger-subtle text-danger rounded-3 p-3">
+                                    <i class="fas fa-money-check-dollar fa-2x"></i>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 pt-0 text-muted small">
+                                Runs generated for 2026
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- INTERN INFO FOOTER SECTION -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm bg-white p-3">
+                            <div class="card-body">
+                                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-graduation-cap text-primary me-2"></i>Project Demonstration Toolkit Note</h5>
+                                <p class="text-secondary small lh-base mb-0">
+                                    This responsive dashboard layout renders administrative operational metrics from relational counts compiled instantly by the back-end router using <code>COUNT(*)</code> aggregation queries. Clicking the navigation menu toggle seamlessly collapses the interface framework view layout using localized element structural tracking.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript Bundle Engine Code -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Simple Local Sidebar Event Listener Script Initialization Link -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
